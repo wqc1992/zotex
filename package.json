@@ -1,15 +1,15 @@
 {
   "name": "zotex",
-  "publisher": "raykr",
+  "publisher": "coca",
   "displayName": "Zotex",
   "description": "Zotero with Better Bibtex support for LaTeX.",
-  "version": "1.0.10",
+  "version": "1.0.0",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/RayKr/zotex"
+    "url": "https://github.com/wqc1992/zotex"
   },
-  "icon": "images/zotero.png",
+  "icon": "images/zotero_256x256x32.png",
   "engines": {
     "vscode": "^1.81.0"
   },
@@ -20,6 +20,10 @@
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "zotex.cleanBib",
+        "title": "Zotex: Clean Bib and Check Missing Citations（清理多余条目并检查缺失引用）"
+      },
       {
         "command": "zotex.exportBib",
         "title": "Zotex: Export Bib"
@@ -58,9 +62,33 @@
       },
       {
         "command": "zotex.setWorkspaceBibPath",
-        "title": "Zotex: Set Current Workspace Bib Path"
+        "title": "Zotex: Bind Bib to Current File（绑定或修改 Bib）"
+      },
+      {
+        "command": "zotex.showBibBindings",
+        "title": "Zotex: Show Bib Bindings（查看文献库绑定）"
+      },
+      {
+        "command": "zotex.unbindCurrentTexBib",
+        "title": "Zotex: Unbind Bib from Current TeX（解除当前 TeX 绑定）"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "zotex.cleanBib",
+          "when": "editorLangId == 'latex'"
+        },
+        {
+          "command": "zotex.setWorkspaceBibPath",
+          "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
+        },
+        {
+          "command": "zotex.unbindCurrentTexBib",
+          "when": "editorLangId == 'latex'"
+        }
+      ]
+    },
     "commandPalette": [
       {
         "command": "zotex.exportBib",
@@ -126,6 +154,13 @@
         "type": "object",
         "title": "Zotex",
         "properties": {
+          "zotex.latexCitationCommand": {
+            "type": "string",
+            "default": "cite",
+            "pattern": "^\\\\?[a-zA-Z@]+\\*?$",
+            "markdownDescription": "LaTeX citation command, e.g. `cite`, `citep`, `textcite`, or `citep*`. A leading backslash is optional. Do not include braces or citation keys.",
+            "scope": "resource"
+          },
           "zotex.serverUrl": {
             "type": "string",
             "default": "http://localhost:23119",
@@ -171,7 +206,9 @@
     "watch-tests": "tsc -p . -w --outDir out",
     "pretest": "yarn run compile && yarn run lint",
     "lint": "eslint src --ext ts",
-    "test": "node ./out/test/runTest.js"
+    "test:bib-cleanup": "node scripts/test-bib-cleanup.cjs",
+    "test": "node ./out/test/runTest.js",
+    "test:bib-bindings": "node scripts/test-bib-bindings.cjs"
   },
   "devDependencies": {
     "@types/glob": "^8.1.0",

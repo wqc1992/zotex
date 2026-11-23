@@ -17,21 +17,22 @@ export async function addCiteBib(
     if (editor === undefined) {
       throw new Error("No editor is active.")
     }
-    var currentlyOpenTabfilePath = editor.document.uri.fsPath
-
     // Current file tab is not saved.
-    if (currentlyOpenTabfilePath.indexOf("Untitled") !== -1) {
+    if (editor.document.isUntitled) {
       throw new Error("Please SAVE Current Tab.")
     }
 
-    // if workspaceBibPath is not set, ask user to set it.
-    let bibName = await getLatestBibName(context);
+    // Capture the target before the binding prompt or Zotero picker can change focus.
+    let bibName = await getLatestBibName(context, editor.document);
     if (!bibName) {
-      throw new Error("Please set a .bib file path before use.")
+      return;
     }
 
     // get selected keys
     var citeKeys = await pickCiteKeys(_selected)
+    if (window.activeTextEditor?.document !== editor.document) {
+      throw new Error('插入目标文档已切换，请回到原文档后重试。Bib 文件未修改。');
+    }
     insertCiteKeys(citeKeys)
 
     // 根据bib文件，而不是cite去获取keys。

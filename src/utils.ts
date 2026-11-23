@@ -1,7 +1,15 @@
-import { Position, Range, window } from "vscode"
+import { Position, Range, Uri, window } from "vscode"
 import { existsSync, readFileSync } from "fs"
 import { toJSON } from "@orcid/bibtex-parse-js"
 import * as path from "path"
+import { latexCitationCommand } from "./config"
+
+// Keep existing commands recognizable after changing the configured command.
+function latexCitationPattern(resource?: Uri) {
+  const commands = ["cite", "citet", "citep", "citet*", "citep*", "citeauthor", "citeyear", latexCitationCommand(resource)]
+    .map(command => command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  return new RegExp('\\\\(?:' + commands.join('|') + ')(?:\\[[^\\]]*\\])*\\{[^{}]+\\}', 'g')
+}
 
 /**
  * 输入一段正则表达式以及文字，导出匹配的列表
@@ -29,8 +37,8 @@ function getCiteKeyList(keyMatchList: any[]) {
   keyMatchList.forEach(
     (/** @type {string[]} */ v: string[], /** @type {any} */ i: any) => {
       // 处理latex的情况
-      let a = v[0].replace(/^cite(t|p)?(\*)?(author|year)?/, "")
-      let p = /(\w|\d)+/g
+      let a = v[0].replace(/^\\[a-zA-Z@]+\*?(?:\[[^\]]*\])*\{/, "").replace(/\}$/, "")
+      let p = /[^\s,;{}\[\]@^]+/g
       let keyMatches = getMatchList(p, a)
       keyMatches.forEach((vi) => {
         citeKeyList.push(vi[0])
@@ -43,10 +51,11 @@ function getCiteKeyList(keyMatchList: any[]) {
 export function getNestedCitekeys(
   keyList: string[],
   content: any,
-  dir: string
+  dir: string,
+  resource?: Uri
 ) {
   // 从内容中获取所有的键
-  let keys = getDocumentCiteKeys(content)
+  let keys = getDocumentCiteKeys(content, resource)
   keyList.push(...(keys || []))
   // 从content中找到所有\input{...}的内容
   let inputPattern = /\\input\{(.*)\}/g
@@ -69,14 +78,14 @@ export function getNestedCitekeys(
       encoding: "utf8",
     })
 
-    getNestedCitekeys(keyList, ctt, d)
+    getNestedCitekeys(keyList, ctt, d, Uri.file(v))
   })
 }
 
 /**
  * 获取文档中引用的键列表
  */
-export function getDocumentCiteKeys(content: any = undefined) {
+export function getDocumentCiteKeys(content: any = undefined, resource?: Uri) {
   let languageId: string
   let p: RegExp | null = null
   if (content === undefined) {
@@ -95,7 +104,7 @@ export function getDocumentCiteKeys(content: any = undefined) {
   }
 
   if (languageId === "latex") {
-    p = /(cite|citet|citep|citet\*|citep\*|citeauthor|citeyear)(\[[^\]]*\])?{([\w\d]+(,| ){0,2})+}/g
+    p = latexCitationPattern(resource)
   }
 
   if (p !== null && p !== undefined) {
@@ -122,7 +131,7 @@ export function getKeyEnvOffset() {
   }
 
   if (editor.document.languageId === "latex") {
-    p = /(cite|citet|citep|citet\*|citep\*|citeauthor|citeyear)(\[[^\]]*\])?{([\w\d]+(,| ){0,2})+}/g
+    p = latexCitationPattern()
   }
 
   if (p === null || p === undefined) {
@@ -211,7 +220,7 @@ export function insertCiteKeys(keyList: string[]) {
   // insert latex citation。
   if (editor.document.languageId === "latex") {
     if (addLocation === null || addLocation === undefined) {
-      insertText("\\cite{" + keyList.join(", ") + "}")
+      insertText("\\" + latexCitationCommand() + "{" + keyList.join(", ") + "}")
     } else {
       insertText(", " + keyList.join(", "), addLocation - 1)
     }

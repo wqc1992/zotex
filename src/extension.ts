@@ -8,7 +8,8 @@ import { addCiteBib, addZoteroSelectedCiteBib } from './add-cite-bib';
 import { addMdCiteBib } from './add-md-bib';
 import { addHyperLinkCitation } from './add-link';
 import { openInZotero } from './open-zotero';
-import { setWorkspaceBibPath } from './config';
+import { setWorkspaceBibPath, showTexBibBindings, unbindCurrentTexBib } from './config';
+import { cleanBib } from './clean-bib';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -27,6 +28,9 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(vscode.commands.registerCommand('zotex.flushBib', async () => {
 		await flushBib(context);
 	}));
+	context.subscriptions.push(vscode.commands.registerCommand('zotex.cleanBib', async () => {
+		await cleanBib(context);
+	}));
 	context.subscriptions.push(vscode.commands.registerCommand('zotex.addCiteBib', async () => {
 		await addCiteBib(context);
 	}));
@@ -39,9 +43,19 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(vscode.commands.registerCommand('zotex.addMdCiteBib', addMdCiteBib));
 	context.subscriptions.push(vscode.commands.registerCommand('zotex.addHyperLinkCitation', addHyperLinkCitation));
 	context.subscriptions.push(vscode.commands.registerCommand('zotex.openInZotero', openInZotero));
-	context.subscriptions.push(vscode.commands.registerCommand('zotex.setWorkspaceBibPath', async () => {
-		await setWorkspaceBibPath(context);
-	}));
+	for (const [command, action] of [
+		['zotex.setWorkspaceBibPath', setWorkspaceBibPath],
+		['zotex.showBibBindings', showTexBibBindings],
+		['zotex.unbindCurrentTexBib', unbindCurrentTexBib],
+	] as const) {
+		context.subscriptions.push(vscode.commands.registerCommand(command, async () => {
+			try {
+				await action(context);
+			} catch (error) {
+				void vscode.window.showWarningMessage('Zotex：' + (error as Error).message);
+			}
+		}));
+	}
 
 }
 

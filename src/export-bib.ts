@@ -18,14 +18,13 @@ export async function exportBib(context: vscode.ExtensionContext) {
     var currentlyOpenTabfilePath = editor.document.uri.fsPath
 
     // Current file tab is not saved.
-    if (currentlyOpenTabfilePath.indexOf("Untitled") !== -1) {
+    if (editor.document.isUntitled) {
       throw new Error("Please SAVE Current Tab.")
     }
 
-    // if workspaceBibPath is not set, ask user to set it.
-    let bibName = await getLatestBibName(context);
+    let bibName = await getLatestBibName(context, editor.document);
     if (!bibName) {
-      throw new Error("Please set a .bib file path before use.")
+      return;
     }
 
     // Create bib Path
@@ -35,7 +34,7 @@ export async function exportBib(context: vscode.ExtensionContext) {
     let docKeys: string[] = []
     // 获取当前文档的内容
     let content = editor.document.getText()
-    getNestedCitekeys(docKeys, content, parentDir)
+    getNestedCitekeys(docKeys, content, parentDir, editor.document.uri)
     // console.log("docKeys==>", docKeys)
 
     // 去除文档中重复的键
@@ -83,14 +82,13 @@ export async function flushBib(context: vscode.ExtensionContext) {
     var currentlyOpenTabfilePath = editor.document.uri.fsPath
 
     // Current file tab is not saved.
-    if (currentlyOpenTabfilePath.indexOf("Untitled") !== -1) {
+    if (editor.document.isUntitled) {
       throw new Error("Please SAVE Current Tab.")
     }
 
-    // if workspaceBibPath is not set, ask user to set it.
-    let bibName = await getLatestBibName(context);
+    let bibName = await getLatestBibName(context, editor.document);
     if (!bibName) {
-      throw new Error("Please set a .bib file path before use.")
+      return;
     }
 
     // Create bib Path
@@ -100,7 +98,7 @@ export async function flushBib(context: vscode.ExtensionContext) {
     let docKeys: string[] = []
     // 获取当前文档的内容
     let content = editor.document.getText()
-    getNestedCitekeys(docKeys, content, parentDir)
+    getNestedCitekeys(docKeys, content, parentDir, editor.document.uri)
     // console.log("docKeys==>", docKeys)
     // 获取bib文件内键列表
     let bibKeys = getBibliographyKeyFromFile(bibName)
