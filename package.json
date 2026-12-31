@@ -3,7 +3,7 @@
   "publisher": "coca",
   "displayName": "Zotex",
   "description": "Zotero with Better Bibtex support for LaTeX.",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -21,132 +21,36 @@
   "contributes": {
     "commands": [
       {
-        "command": "zotex.cleanBib",
-        "title": "Zotex: Clean Bib and Check Missing Citations（清理多余条目并检查缺失引用）"
-      },
-      {
-        "command": "zotex.exportBib",
-        "title": "Zotex: Export Bib"
-      },
-      {
-        "command": "zotex.flushBib",
-        "title": "Zotex: Export Bib (flush with overwritting and sorting)"
-      },
-      {
         "command": "zotex.addCitation",
         "title": "Zotex: Add Citation"
       },
       {
         "command": "zotex.addZoteroSelectedCitation",
         "title": "Zotex: Add Zotero Selected Citation"
-      },
-      {
-        "command": "zotex.addCiteBib",
-        "title": "Zotex: Cite and Create Bibliography for LaTeX/Pandoc"
-      },
-      {
-        "command": "zotex.addZoteroSelectedCitationAndBibliography",
-        "title": "Zotex: Add Zotero Selected Citation and Bibliography"
-      },
-      {
-        "command": "zotex.addMdCiteBib",
-        "title": "Zotex: Cite and Create Bibliography for Markdown"
-      },
-      {
-        "command": "zotex.addHyperLinkCitation",
-        "title": "Zotex: Add Hyperlink Citation"
-      },
-      {
-        "command": "zotex.openInZotero",
-        "title": "Zotex: Open in Zotero"
-      },
-      {
-        "command": "zotex.setWorkspaceBibPath",
-        "title": "Zotex: Bind Bib to Current File（绑定或修改 Bib）"
-      },
-      {
-        "command": "zotex.showBibBindings",
-        "title": "Zotex: Show Bib Bindings（查看文献库绑定）"
-      },
-      {
-        "command": "zotex.unbindCurrentTexBib",
-        "title": "Zotex: Unbind Bib from Current TeX（解除当前 TeX 绑定）"
       }
     ],
     "menus": {
       "commandPalette": [
         {
-          "command": "zotex.cleanBib",
+          "command": "zotex.addCitation",
           "when": "editorLangId == 'latex'"
         },
         {
-          "command": "zotex.setWorkspaceBibPath",
-          "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-        },
-        {
-          "command": "zotex.unbindCurrentTexBib",
+          "command": "zotex.addZoteroSelectedCitation",
           "when": "editorLangId == 'latex'"
         }
       ]
     },
-    "commandPalette": [
-      {
-        "command": "zotex.exportBib",
-        "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.flushBib",
-        "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.addCitation",
-        "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.addZoteroSelectedCitation",
-        "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.addZoteroSelectedCitationAndBibliography",
-        "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.addCiteBib",
-        "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.addMdCiteBib",
-        "when": "editorLangId == 'latex' || editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.addHyperLinkCitation",
-        "when": "editorLangId == 'markdown'"
-      },
-      {
-        "command": "zotex.openInZotero",
-        "when": "editorLangId == 'latex'"
-      }
-    ],
     "keybindings": [
       {
         "key": "ctrl+z",
         "command": "zotex.addCitation",
-        "when": "editorTextFocus && (editorLangId == 'latex' || editorLangId == 'markdown')"
-      },
-      {
-        "key": "ctrl+alt+z",
-        "command": "zotex.addCiteBib",
-        "when": "editorTextFocus && (editorLangId == 'latex' || editorLangId == 'markdown')"
+        "when": "editorTextFocus && editorLangId == 'latex'"
       },
       {
         "key": "ctrl+s",
         "command": "zotex.addZoteroSelectedCitation",
-        "when": "editorTextFocus && (editorLangId == 'latex' || editorLangId == 'markdown')"
-      },
-      {
-        "key": "ctrl+alt+s",
-        "command": "zotex.addZoteroSelectedCitationAndBibliography",
-        "when": "editorTextFocus && (editorLangId == 'latex' || editorLangId == 'markdown')"
+        "when": "editorTextFocus && editorLangId == 'latex'"
       }
     ],
     "configuration": [
@@ -167,67 +71,61 @@
             "description": "URL of the Zotero server",
             "scope": "window"
           },
-          "zotex.bibliograpyStyle": {
-            "type": "string",
-            "default": "http://www.zotero.org/styles/apa",
-            "description": "URL of bibliography style, see: https://www.zotero.org/styles",
-            "scope": "window"
-          },
-          "zotex.defaultBibName": {
-            "type": "string",
-            "default": "ref.bib",
-            "scope": "window",
-            "description": "Default bib file name"
-          },
           "zotex.minimizeAfterPicking": {
             "type": "boolean",
             "default": false,
             "scope": "window",
             "description": "Minimize all Zotero windows after picking a citation"
           },
+          "zotex.defaultBibName": {
+            "type": "string",
+            "default": "ref.bib",
+            "scope": "resource",
+            "description": "Fallback Bib file when the current LaTeX document declares none. Use a relative or absolute path."
+          },
           "zotex.bibliographyPackage": {
             "type": "string",
-            "default": "biblatex",
-            "scope": "window",
-            "description": "Default bibliography package, biblatex or bibtex"
+            "default": "auto",
+            "enum": [
+              "auto",
+              "bibtex",
+              "biblatex"
+            ],
+            "scope": "resource",
+            "description": "Better BibTeX export format for new entries.",
+            "enumDescriptions": [
+              "Detect from the current LaTeX document. Prefer BibTeX for conflicting or missing hints.",
+              "Always export BibTeX.",
+              "Always export BibLaTeX."
+            ]
           }
         }
       }
     ]
   },
   "scripts": {
-    "vsce:package": "vsce package",
+    "vsce:package": "vsce package --no-dependencies",
     "vsce:publish": "vsce publish",
     "vscode:prepublish": "yarn run package",
     "compile": "webpack",
     "watch": "webpack --watch",
     "package": "webpack --mode production --devtool hidden-source-map",
-    "compile-tests": "tsc -p . --outDir out",
-    "watch-tests": "tsc -p . -w --outDir out",
     "pretest": "yarn run compile && yarn run lint",
     "lint": "eslint src --ext ts",
-    "test:bib-cleanup": "node scripts/test-bib-cleanup.cjs",
-    "test": "node ./out/test/runTest.js",
-    "test:bib-bindings": "node scripts/test-bib-bindings.cjs"
+    "test": "node --test scripts/test-latex.cjs scripts/test-citations.cjs"
   },
   "devDependencies": {
-    "@types/glob": "^8.1.0",
-    "@types/mocha": "^10.0.1",
     "@types/node": "20.5.0",
     "@types/vscode": "^1.81.0",
     "@typescript-eslint/eslint-plugin": "^6.4.0",
     "@typescript-eslint/parser": "^6.4.0",
-    "@vscode/test-electron": "^2.3.2",
     "eslint": "^8.41.0",
-    "glob": "^8.1.0",
-    "mocha": "^10.2.0",
     "ts-loader": "^9.4.3",
     "typescript": "^5.1.3",
     "webpack": "^5.85.0",
     "webpack-cli": "^5.1.1"
   },
   "dependencies": {
-    "@orcid/bibtex-parse-js": "^0.0.25",
-    "got": "^13.0.0"
+    "@orcid/bibtex-parse-js": "^0.0.25"
   }
 }

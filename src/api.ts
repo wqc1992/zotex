@@ -1,78 +1,80 @@
-import got from "got"
-import { serverUrl, bibliograpyStyle, minimizeAfterPicking, bibliographyPackage } from "./config"
+import * as http from 'node:http';
+import * as https from 'node:https';
+import type { ZotexConfig } from './config';
 
-/**
- * 调用zotero citation picker获取citekeys
- * @returns string
- */
-export async function pickCiteKeys(selected: boolean = false) {
-  // requests citekeys
-  let params = "?format=pandoc&brackets=1"
-  if (minimizeAfterPicking()) {
-    params += "&minimize=true"
+function requestZotero(serverUrl: string, path: string, payload?: object): Promise<string> {
+  let url: URL;
+  try {
+    url = new URL(serverUrl + '/better-bibtex' + path);
+  } catch {
+    throw new Error('请检查 zotex.serverUrl 是否为有效的 Zotero 服务地址。');
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error('zotex.serverUrl 仅支持 HTTP 或 HTTPS。');
+  }
+
+  const transport = url.protocol === 'https:' ? https : http;
+  const body = payload ? JSON.stringify(payload) : undefined;
+  const method = body ? 'POST' : 'GET';
+
+  // Only exports have a deadline. The picker waits for user input.
+  const signal = body ? AbortSignal.timeout(30_000) : undefined;
+  return new Promise((resolve, reject) => {
+    const failed = () => reject(new Error(signal?.aborted
+      ? 'Zotero 导出 Bib 条目超时（30 秒），请稍后重试。'
+      : '无法连接 Zotero 或连接中断，请检查 Zotero、Better BibTeX 和 zotex.serverUrl。'));
+    const request = transport.request(url, { method, signal }, response => {
+      response.on('error', failed);
+      const status = response.statusCode ?? 0;
+      if (status < 200 || status >= 300) {
+        response.resume();
+        reject(new Error(`Zotero 请求失败（HTTP ${status}）。`));
+        return;
+      }
+
+      let text = '';
+      response.setEncoding('utf8');
+      response.on('data', chunk => { text += chunk; });
+      response.on('end', () => resolve(text));
+    });
+    request.on('error', failed);
+    if (body) {
+      request.setHeader('Content-Type', 'application/json');
+      request.setHeader('Content-Length', Buffer.byteLength(body));
+    }
+    request.end(body);
+  });
+}
+
+export async function pickCiteKeys(selected: boolean, config: ZotexConfig) {
+  // Pandoc is only the wire format for the Better BibTeX picker.
+  const params = new URLSearchParams({ format: 'pandoc', brackets: '1' });
+  if (config.minimizeAfterPicking) {
+    params.set('minimize', 'true');
   }
   if (selected) {
-    params += "&selected=true"
+    params.set('selected', 'true');
   }
-  const res = await got(`${serverUrl()}/cayw${params}`)
-  const data = res.body
-
-  const pattern = /@([\w\d_-]+)/g
-  let m
-  let citeKeys = []
-  while ((m = pattern.exec(data)) !== null) {
-    citeKeys.push(m[1])
+  const body = await requestZotero(config.serverUrl, `/cayw?${params}`);
+  const keys = Array.from(body.matchAll(/@([^\s,;\]]+)/g), match => match[1]);
+  if (!keys.length && body.trim() && body.trim() !== '[]') {
+    throw new Error('未能识别 Zotero 返回的引用键，请检查 Better BibTeX。');
   }
-
-  // 代表没有选择item，抛出异常。
-  if (citeKeys.length === 0) {
-    throw new Error("No item is selected.")
-  }
-
-  return citeKeys
+  return keys;
 }
 
-/**
- * 根据key列表获取bibliography列表
- * @param keys string[] key列表
- * @returns string
- */
-export async function getBibliography(keys: string[]) {
-  let payload = {
-    jsonrpc: "2.0",
-    method: "item.export",
-    params: [keys, bibliographyPackage()],
+export async function getBibliography(serverUrl: string, keys: string[], format: string) {
+  const body = await requestZotero(serverUrl, '/json-rpc', {
+    jsonrpc: '2.0', id: 1, method: 'item.export', params: [keys, format],
+  });
+  let response: { result?: string; error?: { message: string } };
+  try {
+    response = JSON.parse(body);
+  } catch {
+    throw new Error('Zotero 返回了无效的 JSON 数据。');
   }
-
-  // requests bibliography
-  const res = await got.post(`${serverUrl()}/json-rpc`, { json: payload })
-  const data = JSON.parse(res.body)
-  if ("error" in data) {
-    let err = data["error"]
-    throw new Error(err["message"])
+  if (response?.error || typeof response?.result !== 'string' || !response.result.trim()) {
+    throw new Error('Zotero 导出失败。' + (response?.error?.message || '未返回 Bib 条目，请检查文献选择。'));
   }
-  return data["result"]
-}
-
-/**
- * 按配置中的格式导出Reference列表，用于直接粘贴在word中
- * @param {string} citeKey citeKey
- * @returns string
- */
-export async function getReference(citeKey: string) {
-  let payload = {
-    jsonrpc: "2.0",
-    method: "item.bibliography",
-    params: [["@" + citeKey], { id: bibliograpyStyle() }],
-  }
-
-  // requests bibliography
-  const res = await got.post(`${serverUrl()}/json-rpc`, { json: payload })
-  const data = JSON.parse(res.body)
-  if ("error" in data) {
-    let err = data["error"]
-    throw new Error(err["message"])
-  }
-
-  return data["result"]
+  return response.result.trim();
 }

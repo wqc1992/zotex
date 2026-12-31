@@ -1,14 +1,8 @@
-.vscode/**
-.vscode-test/**
-out/**
-node_modules/**
-src/**
-.gitignore
-.yarnrc
-webpack.config.js
-vsc-extension-quickstart.md
-**/tsconfig.json
-**/.eslintrc.json
-**/*.map
-**/*.ts
-scripts/**
+# Package only the bundled extension, icon and documentation.
+**/*
+!package.json
+!dist/extension.js
+!images/zotero_256x256x32.png
+!LICENSE
+!README.md
+!README_en.md

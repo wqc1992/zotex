@@ -1,6 +1,18 @@
-out
-dist
-node_modules
+# Dependencies
+node_modules/
+
+# Build outputs
+out/
+dist/
+*.tsbuildinfo
+
+# VS Code extension
 .vscode-test/
 *.vsix
+
+# Logs and caches
+*.log
+.eslintcache
+
+# macOS
 .DS_Store

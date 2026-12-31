@@ -1,139 +1,31 @@
-# Zotex README
+# Zotex
 
-This is a Zotero Cite plugin that is used to conveniently reference and manage literature in Zotero within VSCode. It supports multiple file formats and can automatically import bib files (such as ref.bib).
+Zotex inserts Zotero citations in VS Code documents in LaTeX language mode. Both commands append missing entries to the bibliography declared by `\bibliography` or `\addbibresource` in the current file, creating it if necessary. Existing entries are preserved. Zotex rejects incomplete exports, duplicate keys in an export and keys that conflict with existing entries. If a document edit fails after the bibliography was updated, the warning identifies the updated file. Save pending edits to the bibliography first. If export or writing fails, the citation is not inserted.
 
-## Features
-
-### Supports multiple file formats
-
-- Support markdown, pandoc, and LaTeX file insertion references.
-- Support for multiple citation formats, such as pandoc's `[@citekey]`, LaTeX's `\cite{citekey}`, markdown footnotes `[^citekey]`, etc.
-- Support inserting the content in the clipboard as a markdown hyperlink, for example [^wbndRgHX]: <keyContent>, where keyContent is the content in the clipboard and key is automatically generated.
-- Open current cite item in Zotero.
-
-### Automatically import bib files.
-
-- You can automatically import bib files based on citekey without the need to export a batch of bib entries in advance, making it more flexible to use.
+Based on [RayKr/zotex](https://github.com/RayKr/zotex).
 
 ## Usage
 
-### Add Citations in Latex/Pandoc.
+Start Zotero with Better BibTeX installed. Open a LaTeX document and search for Zotex in the Command Palette.
 
-- Activate via Command Palette (command + shift + P): Type "`Zotex: Add Citation`" and press enter.
-- Select the item you want to cite in Zotero Citation Picker.
-- The plugin will automatically select the appropriate citation format based on the file extension of the current document, such as `\cite{citekey}` for LaTeX and `[@citekey]` for Pandoc footnotes.
+| Command | Shortcut | Action |
+| --- | --- | --- |
+| Zotex: Add Citation | `Ctrl+Z` | Choose items in the Zotero picker. |
+| Zotex: Add Zotero Selected Citation | `Ctrl+S` | Cite the current Zotero selection directly. |
 
-> Tip: This operation does not automatically import bib entries. If you need to automatically import bib entries, please use the following method.
+These shortcuts may override Undo and Save in LaTeX editors. Search for Zotex in Keyboard Shortcuts to change or remove them.
 
-### Insert citations and automatically import bib entries in Latex/Pandoc.
+Selecting multiple items inserts `\cite{smith2024, lee2025}`. To append keys, place the cursor inside a recognized citation, immediately before or after it, or separated from it only by ordinary spaces. Adjacent citations with identical commands and optional arguments merge into one. Existing keys retain their first occurrence order, followed by new keys. If the commands or notes differ, Zotex appends to the nearer citation, with ties going to the left. Tabs, line breaks and punctuation prevent merging. Zotex preserves the command and optional arguments, removes duplicate keys within the target citation and fills missing Bib entries even for existing keys.
 
-- Activate via Command Palette (command + shift + P): Type "`Zotex: Cite and Create Bibliography for Latex/Pandoc`" and press enter.
+Cancelling the picker leaves both files unchanged. Only Bib export has a 30-second timeout.
 
-### Customize the LaTeX citation command
+Paths are relative to the current TeX file. For example, `\bibliography{ref}` in `main.tex` and `\bibliography{../ref}` in `supplementary/supp.tex` share one file. Zotex supports one bibliography per document. If it finds multiple distinct Bib files, it warns you and leaves the document and bibliographies unchanged. It ignores comments and common verbatim environments. It does not follow includes or expand TeX macros.
 
-Search for `Zotex: Latex Citation Command` in VS Code Settings, or add this to `settings.json`:
+## Settings
 
-```json
-"zotex.latexCitationCommand": "citep"
-```
-
-The default is `cite`. Use a command name such as `citep`, `citet`, `textcite`, `autocite`, or `citep*`, without `{}`. A leading backslash is optional (write `"\\\\citep"` in JSON). Changes apply to the next insertion, including commands that also create bibliography entries or use the Zotero selection. Multiple items produce e.g. `\citep{key1, key2}`. When the cursor is inside a recognized citation, new keys are appended to that citation, preserving its command. Markdown citations keep their existing format. Your LaTeX document must load a package or define a macro that provides the chosen command.
-
-### Insert footnotes in Markdown.
-
-- Activate via Command Palette (command + shift + P): Type "`Zotex: Cite and Create Bibliography for Markdown`" and press enter.
-
-Example:
-
-> [^andrychowicz2018hindsight][^andrychowicz2018hindsight]: Andrychowicz, M., Wolski, F., Ray, A., Schneider, J., Fong, R., Welinder, P., McGrew, B., Tobin, J., Abbeel, P., & Zaremba, W. (2018). Hindsight Experience Replay (arXiv:1707.01495). arXiv. https://doi.org/10.48550/arXiv.1707.01495
-
-### Insert clipboard content as a hyperlink in Markdown.
-
-- Activate via Command Palette (command + shift + P): Type "`Zotex: Add Hyperlink Citation`" and press enter.
-
-### Open the currently cited item in Zotero.
-
-- Activate via Command Palette (command + shift + P): Type "`Zotex: Open in Zotero`" and press enter.
-
-### Keyboard shortcuts
-
-- Pressing `ctrl+s` will open the Zotero Citation Picker to insert a citation.
-- By default, `ctrl+alt+s` directly inserts the citation of the currently selected item in Zotero client and automatically imports the bib entry without needing to initiate Zotero Citation Picker.
-
-## Requirements
-
-You need to have Zotero installed, along with the Better BibTex extension. You'll probably also want some kind of LaTeX editor extension installed, such as LaTeX Workshop.
-
-## Extension Settings
-
-Include if your extension adds any VS Code settings through the `zotex.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-- `zotex.serverUrl`: URL of the Zotero server.
-- `zotex.bibliograpyStyle`: URL of bibliography style, see: https://www.zotero.org/styles.
-- `zotex.defaultBibName`: Default bib file name
-- `zotex.latexCitationCommand`: LaTeX citation command name (default: `cite`).
-- `zotero.minimizeAfterPicking`: Minimize all Zotero windows after picking a citation.
-
-## Known Issues
-
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 0.0.1
-
-Initial release of Zotex.
-
-### 0.0.2
-
-Improved README.md.
-
-### 0.0.3
-
-Fix a menu bug about minimizeAfterPicking. `minimizeAfterPicking` must be require Zotero BBT extension build 4926 or later.
-
-### 1.0.0
-
-Fix: insert incorrectly citation into `\cite[]{}`.
-
-### 1.0.1
-
-Fixed the problem that the original bib entry was overwritten when Exporting BibLaTex.
-
-### 1.0.2
-
-New Feature: Add `Flush BibLaTex` command to reforce fresh bib items and sort.
-
-### 1.0.3
-
-Update icon.
-
-### 1.0.4
-
-New Feature: support export bib items nested. Awesome!
-
-### ...
-
-### 1.0.7
-
-Bug Fix: imported incorrect when citekey contains special characters, e.g. `-`.
-
-### 1.0.8
-
-Bug Fix: cannot `Open in Zotero` when citekey contains special characters, e.g. `-`.
-
-### 1.0.9
-
-Bug Fix: cannot add biblatex to ref.bib.
-
-### 1.0.10
-
-New Feature: Add support for other citation commands in Natbib.
-
----
-
-**Enjoy!**
+- `zotex.latexCitationCommand` defaults to `cite`. Set a command name such as `textcite` or `citep*` without braces. A leading backslash is optional. You can configure each workspace folder separately.
+- Zotex recognizes the configured command and `cite`, `citet`, `citep`, `citet*`, `citep*`, `citeauthor` and `citeyear` when appending keys.
+- `zotex.defaultBibName` defaults to `ref.bib` and applies only when no bibliography is declared. Use an absolute path or a path relative to the current LaTeX file, such as `../ref.bib`. The parent directory must exist.
+- `zotex.bibliographyPackage` defaults to `auto`. Zotex prioritizes BibTeX when it detects `\bibliography` or `natbib`. Otherwise, `\addbibresource` or the `biblatex` package selects BibLaTeX. Without a hint, Zotex uses BibTeX. Select `bibtex` or `biblatex` to override the format.
+- `zotex.serverUrl` defaults to `http://localhost:23119`. Zotex appends `/better-bibtex`.
+- `zotex.minimizeAfterPicking` defaults to `false`. Enable it to minimize Zotero after picking items.
